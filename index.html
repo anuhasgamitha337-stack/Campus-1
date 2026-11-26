@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UniHub</title>
+<script>try { document.documentElement.dataset.theme = localStorage.getItem('unihub-theme') || 'dark'; } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; background: #020617; color: #e2e8f0; font-family: "Inter", "Segoe UI", system-ui, sans-serif; }
+  .hidden { display: none !important; }
+  [x-cloak] { display: none !important; }
+</style>
+<script src="https://cdn.tailwindcss.com" onerror="console.warn('Tailwind CDN unavailable, using style.css fallbacks')"></script>
+<script src="budget.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="h-screen flex text-slate-200">
+  <!-- soft glowing background orbs -->
+  <div class="orbs" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+
+  <!-- Collapsible glass sidebar (Alpine) -->
+  <aside class="side w-60 shrink-0 p-4 flex flex-col gap-1"
+    x-data="{ c: localStorage.getItem('unihub-side') === '1', t() { this.c = !this.c; try { localStorage.setItem('unihub-side', this.c ? '1' : '0'); } catch (e) {} } }"
+    :class="{ collapsed: c }">
+    <div class="brand">
+      <div class="logo">U</div>
+      <div class="brandtxt"><div class="text-xl font-bold tracking-tight">UniHub</div><div class="text-xs text-slate-400">Study manager</div></div>
+    </div>
+    <div class="navlabel">STUDY</div>
+    <button class="nav" data-act="nav" data-t="dashboard" title="Dashboard"><span class="ni">▦</span><span class="nl">Dashboard</span></button>
+    <button class="nav" data-act="nav" data-t="courses" title="My Courses"><span class="ni">🗂️</span><span class="nl">My Courses</span></button>
+    <button class="nav" data-act="nav" data-t="assignments" title="Assignments"><span class="ni">✎</span><span class="nl">Assignments</span></button>
+    <button class="nav" data-act="nav" data-t="lectures" title="Lectures"><span class="ni">🎓</span><span class="nl">Lectures</span></button>
+    <button class="nav" data-act="nav" data-t="notes" title="Notes"><span class="ni">❏</span><span class="nl">Notes</span></button>
+    <button class="nav" data-act="nav" data-t="ai" title="AI Study Assistant"><span class="ni">✦</span><span class="nl">AI Study Assistant</span></button>
+    <button class="nav" data-act="nav" data-t="vocab" title="Vocabulary"><span class="ni">Aa</span><span class="nl">Vocabulary</span></button>
+    <button class="nav" data-act="nav" data-t="planner" title="Planner &amp; Focus"><span class="ni">◷</span><span class="nl">Planner &amp; Focus</span></button>
+    <button class="nav" data-act="nav" data-t="exams" title="Exams"><span class="ni">⚑</span><span class="nl">Exams</span><span id="examDot" class="hidden dot amber" title="Exam reminder active"></span></button>
+    <button class="nav" data-act="nav" data-t="papers" title="Past Papers"><span class="ni">📄</span><span class="nl">Past Papers</span></button>
+    <button class="nav" data-act="nav" data-t="results" title="Results &amp; GPA"><span class="ni">◔</span><span class="nl">Results &amp; GPA</span></button>
+    <button class="nav" data-act="nav" data-t="budget" title="Expense Tracker"><span class="ni">💰</span><span class="nl">Expense Tracker</span></button>
+    <button class="nav" data-act="nav" data-t="jobs" title="Job Alerts"><span class="ni">💼</span><span class="nl">Job Alerts</span><span id="jobsDot" class="hidden dot cnt"></span></button>
+    <button class="nav" data-act="nav" data-t="email" title="Campus email"><span class="ni">✉</span><span class="nl">Campus email</span><span id="mailDot" class="hidden dot"></span></button>
+    <div id="licBadge" class="mt-auto px-2 pb-2 text-xs" style="font-variant-numeric:tabular-nums"></div>
+    <button class="nav" data-act="nav" data-t="settings" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button>
+    <button type="button" class="nav collapse-btn" @click="t()" :title="c ? 'Expand sidebar' : 'Collapse sidebar'" :aria-label="c ? 'Expand sidebar' : 'Collapse sidebar'"><span class="ni">«</span><span class="nl">Collapse</span></button>
+  </aside>
+
+  <div id="mainwrap">
+    <header class="topbar">
+      <h2 id="pageTitle">Dashboard</h2>
+      <div id="gsWrap"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input id="gs" class="gsearch" type="search" placeholder="Search assignments, exams, notes, classes…" autocomplete="off" aria-label="Search"><div id="gsPanel" class="hidden"></div></div>
+      <div class="topactions">
+        <span id="saveState" class="savestate" aria-live="polite"><svg class="sp spin-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9" /></svg><svg class="chk" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg><span class="st-txt">Saved</span></span>
+        <div id="miniSnd" class="minisnd" role="group" aria-label="Focus sound mini player">
+          <button class="iconbtn" data-act="sndToggle" data-snd-play aria-label="Play focus sound" title="Play focus sound"></button>
+          <button class="minisnd-name" id="miniSndName" data-act="sndNext" title="Next sound"></button>
+          <input type="range" class="snd-range mini" min="0" max="100" value="60" data-snd-vol aria-label="Volume">
+        </div>
+        <span id="clockChip" class="chipinfo"></span>
+        <button id="themeBtn" class="iconbtn" data-act="theme" aria-label="Toggle light and dark mode" title="Toggle theme"></button>
+        <div id="bellWrap">
+          <button id="bellBtn" class="iconbtn" data-act="bell" aria-label="Notifications" title="Notifications">
+            <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span id="bellBadge" class="hidden">0</span>
+          </button>
+          <div id="bellPanel" class="hidden"></div>
+        </div>
+      </div>
+    </header>
+    <div id="courseBar" class="coursebar hidden"></div>
+    <main id="view" class="flex-1 p-6 overflow-y-auto bg-slate-900 text-white">
+      <h1 class="text-2xl font-bold">Dashboard</h1>
+      <p class="text-sm text-slate-400">Loading your study data…</p>
+    </main>
+  </div>
+
+  <div id="modal" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"></div>
+  <div id="license" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 lic"></div>
+  <div id="toast" aria-live="polite"></div>
+  <noscript><p style="padding:1rem">UniHub needs JavaScript enabled.</p></noscript>
+  <script src="ai-engine.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>
